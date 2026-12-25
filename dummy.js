@@ -1,0 +1,1 @@
+echo "setInterval(() => console.log('bezi:', new Date().toISOString()), 60000);" > test.js

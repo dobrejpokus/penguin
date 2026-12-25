@@ -9,14 +9,11 @@
   <div class="panel" style="padding:1.25rem;margin-bottom:1.25rem">
     <h3 style="margin:0 0 .5rem;font-size:1rem">Status</h3>
     <p style="margin:0;opacity:.8">
-      Bot token: <strong><%= tokenSet ? 'set in .env' : 'NOT SET' %></strong>
-      &nbsp;·&nbsp;
-      Connected: <strong><%= cfg.enabled ? (cfg.botTag || 'yes') : 'no' %></strong>
+      Logged in as <strong><%= cfg.enabled ? (cfg.botTag || 'yes') : 'no' %></strong>
     </p>
     <% if (!tokenSet) { %>
     <p style="margin:.75rem 0 0;opacity:.7;font-size:.9rem">
-      Add <code>DISCORD_BOT_TOKEN</code> to <code>.env</code> and restart Penguin.
-      Optionally set <code>DISCORD_DEFAULT_CHANNEL</code> as a fallback channel ID.
+      No bot token set. Set it in <code>.env</code>.
     </p>
     <% } %>
   </div>
