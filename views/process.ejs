@@ -1,0 +1,16 @@
+<%- include('partials/layout-start', { pageTitle: p.name }) %>
+<div class="topbar"><div class="topbar-title"><%= p.name %></div><div class="topbar-actions"><% for (const a of ["start","restart","reload","stop","flush","delete"]) { %><form method="post" action="/pm2/processes/<%= p.id %>/<%= a %>" <% if (["stop","delete"].includes(a)) { %>onsubmit="return confirm(&quot;Are you sure?&quot;)"<% } %>><button class="btn btn-sm <%= ["stop","delete"].includes(a) ? "btn-danger" : "btn-ghost" %>"><%= a %></button></form><% } %></div></div><div class="content">
+<div class="metrics"><% for (const k of ['status','cpu','memory','uptime']) { %><div class="metric"><div class="metric-label"><%= k %></div><div class="metric-value" id="m-<%= k %>">–</div></div><% } %></div>
+<div class="console" id="out"></div>
+<form id="cmd" class="flex gap-1 mt-1"><input class="form-control mono" id="line" placeholder="Send a line to stdin (fork mode)…" autocomplete="off"><button class="btn btn-primary">Send</button></form>
+<div class="panel scroll"><table class="table"><% for (const k of ['id','pid','mode','restarts','script','cwd','node','version','watch','created','outLog','errLog']) { %><tr><th><%= k %></th><td class="mono"><%= k === 'created' ? new Date(p[k]).toLocaleString('cs-CZ') : p[k] %></td></tr><% } %></table></div>
+<script>
+const out = document.getElementById('out'), es = new EventSource('/pm2/processes/<%= p.id %>/stream');
+const add = (text, cls) => { const stick = out.scrollHeight - out.scrollTop - out.clientHeight < 40; const d = document.createElement('div'); d.className = cls; d.textContent = text.replace(/\x1b\[[0-9;]*m/g, '').replace(/\n$/, ''); out.append(d); while (out.childElementCount > 1000) out.firstChild.remove(); if (stick) out.scrollTop = out.scrollHeight; };
+es.onopen = () => out.replaceChildren();
+es.addEventListener('log', (e) => { const l = JSON.parse(e.data); add(l.text, l.type); });
+const set = (k, v) => document.getElementById('m-' + k).textContent = v;
+es.addEventListener('stats', (e) => { const s = JSON.parse(e.data); set('status', s.status); set('cpu', s.cpu + '%'); set('memory', (s.memory / 1048576).toFixed(1) + ' MB'); const t = s.uptime ? Math.floor((Date.now() - s.uptime) / 1000) : 0; set('uptime', `${Math.floor(t / 86400)}d ${Math.floor(t / 3600) % 24}h ${Math.floor(t / 60) % 60}m`); });
+document.getElementById('cmd').onsubmit = async (e) => { e.preventDefault(); const i = document.getElementById('line'), line = i.value; i.value = ''; add('> ' + line, 'cmd'); const r = await fetch('/pm2/processes/<%= p.id %>/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ line }) }); if (!r.ok) add('Command failed', 'err'); };
+</script>
+</div><%- include('partials/layout-end') %>

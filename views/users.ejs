@@ -1,0 +1,10 @@
+<%- include('partials/layout-start', { pageTitle: bans ? 'Bans' : 'Users' }) %>
+<div class="topbar"><div class="topbar-title"><%= bans ? 'Bans' : 'Users' %></div><div class="topbar-actions"></div></div><div class="content">
+<div class="panel scroll"><table class="table"><tr><th>User</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+<% for (const u of users) { %><tr><td><%= u.username %><div class="task-meta"><%= u.email %></div></td><td><%= u.role %></td><td><%= u.status %> <span class="dim"><%= u.banReason %></span></td><td class="flex gap-1">
+<% if (u.id !== user.id) { const base = '/access/users/' + u.id; %>
+<form method="post" action="<%= base %>/role"><select class="form-control" name="role" onchange="this.form.submit()"><option <%= u.role === 'user' ? 'selected' : '' %>>user</option><option <%= u.role === 'owner' ? 'selected' : '' %>>owner</option></select></form>
+<% if (u.status === 'active') { %><form method="post" action="<%= base %>/revoke"><button class="btn btn-ghost btn-sm">Revoke</button></form><form method="post" action="<%= base %>/ban" onsubmit="const r=prompt('Reason');if(r===null)return false;this.reason.value=r"><input type="hidden" name="reason"><button class="btn btn-danger btn-sm">Ban</button></form>
+<% } else { %><form method="post" action="<%= base %>/restore"><button class="btn btn-ghost btn-sm">Restore</button></form><% } %>
+<form method="post" action="<%= base %>/delete" onsubmit="return confirm('Delete user?')"><button class="btn btn-danger btn-sm">Delete</button></form><% } %></td></tr><% } %></table></div>
+</div><%- include('partials/layout-end') %>

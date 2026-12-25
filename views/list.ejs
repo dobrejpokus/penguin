@@ -1,0 +1,8 @@
+<%- include('partials/layout-start', { pageTitle: t.title }) %>
+<div class="topbar"><div class="topbar-title"><%= t.title %></div><div class="topbar-actions"><a class="btn btn-primary" href="/crm/<%= t.slug %>/new">+ New</a></div></div><div class="content">
+<% const fmt = (v) => v instanceof Date ? v.toLocaleDateString('cs-CZ') : Array.isArray(v) ? v.length : v?.company ?? v ?? '–'; %>
+<form class="filters"><input class="form-control search-input" type="search" name="q" value="<%= q %>" placeholder="Search by <%= t.main %>…"></form>
+<div class="panel scroll"><table class="table"><tr><% for (const c of t.cols) { %><th><%= c %></th><% } %><th></th></tr>
+<% for (const i of items) { %><tr><% for (const c of t.cols) { %><td><%= String(fmt(i[c])).slice(0, 80) %></td><% } %><td><a class="btn btn-ghost btn-sm" href="/crm/<%= t.slug %>/<%= i.id %>">Open</a></td></tr><% } %></table>
+<% if (!items.length) { %><div class="empty">Nothing here yet.</div><% } %></div>
+</div><%- include('partials/layout-end') %>

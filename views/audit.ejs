@@ -1,0 +1,4 @@
+<%- include('partials/layout-start', { pageTitle: 'Audit log' }) %>
+<div class="topbar"><div class="topbar-title"><%= 'Audit log' %></div><div class="topbar-actions"></div></div><div class="content">
+<div class="panel scroll"><table class="table"><tr><th>Time</th><th>User</th><th>Action</th><th>Target</th></tr><% for (const e of entries) { %><tr><td><%= e.createdAt.toLocaleString('cs-CZ') %></td><td><%= e.user %></td><td class="mono"><%= e.action %></td><td><%= e.target %></td></tr><% } %></table></div>
+</div><%- include('partials/layout-end') %>

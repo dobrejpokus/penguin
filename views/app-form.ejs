@@ -1,0 +1,14 @@
+<%- include('partials/layout-start', { pageTitle: app ? app.name : 'Create an app' }) %>
+<div class="topbar"><div class="topbar-title"><%= app ? app.name : 'Create an app' %></div><div class="topbar-actions"></div></div><div class="content">
+<% if (secret) { %><div class="alert alert-success">Client secret (shown only once): <code><%= secret %></code></div><% } %>
+<% if (app) { %><div class="panel pad"><div class="text-sm">Client ID: <code><%= app.clientId %></code> <button class="btn btn-ghost btn-sm" data-id="<%= app.clientId %>" onclick="navigator.clipboard.writeText(this.dataset.id);this.textContent='Copied'">Copy ID</button></div>
+<div class="muted text-sm mt-1">GET /oauth/authorize · POST /oauth/token · GET /oauth/userinfo</div></div><% } %>
+<div class="panel"><form method="post" action="<%= app ? '/oauth/apps/' + app.id : '/oauth/create' %>" class="form-grid pad">
+<input class="form-control" name="name" placeholder="Name" maxlength="60" required value="<%= app?.name %>">
+<input class="form-control" name="description" placeholder="Short description" maxlength="200" value="<%= app?.description %>">
+<label class="text-sm muted">Picture (max 500 kB) <input type="file" accept="image/png,image/jpeg,image/webp" onchange="const f=this.files[0];if(!f)return;if(f.size>512000){alert('Too large');this.value='';return}const r=new FileReader();r.onload=()=>this.form.avatar.value=r.result;r.readAsDataURL(f)"></label><input type="hidden" name="avatar">
+<textarea class="form-control mono" name="redirects" rows="3" placeholder="Redirect URIs, one per line"><%= app?.redirects.join('\n') %></textarea>
+<div><% for (const [s, label] of Object.entries(SCOPES)) { %><label class="check"><input type="checkbox" name="scopes" value="<%= s %>" <%= (app ? app.scopes.includes(s) : s === 'identify') ? 'checked' : '' %>> <b><%= s %></b> <span class="muted"><%= label %></span></label><% } %></div>
+<div class="form-actions"><button class="btn btn-primary">Save</button></div></form></div>
+<% if (app) { %><div class="flex gap-1 mt-1"><% for (const [a, l] of [['secret','Reset secret'],['delete','Delete app']]) { %><form method="post" action="/oauth/apps/<%= app.id %>/<%= a %>" onsubmit="return confirm('Are you sure?')"><button class="btn btn-danger"><%= l %></button></form><% } %></div><% } %>
+</div><%- include('partials/layout-end') %>

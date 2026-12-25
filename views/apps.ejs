@@ -1,0 +1,5 @@
+<%- include('partials/layout-start', { pageTitle: 'Your apps' }) %>
+<div class="topbar"><div class="topbar-title"><%= 'Your apps' %></div><div class="topbar-actions"><a class="btn btn-primary" href="/oauth/create">+ Create app</a></div></div><div class="content">
+<div class="cards"><% for (const a of apps) { %><a class="metric" href="/oauth/apps/<%= a.id %>"><img class="sidebar-user-avatar" src="<%= a.avatar || '/img/pfp.png' %>"><div class="fw-500"><%= a.name %> <i class="ti ti-rosette-discount-check-filled verified"></i></div><div class="muted text-sm"><%= a.description %></div></a><% } %></div>
+<% if (!apps.length) { %><div class="empty">No apps yet.</div><% } %>
+</div><%- include('partials/layout-end') %>

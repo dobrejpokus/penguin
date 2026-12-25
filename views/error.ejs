@@ -1,0 +1,10 @@
+<%- include('partials/layout-start', { pageTitle: 'Error', page: '' }) %>
+<div class="topbar"><div class="topbar-title">Error</div></div>
+<div class="content">
+  <div class="empty" style="padding-top:4rem">
+    <div class="metric-value" style="font-size:3rem;margin-bottom:0.5rem"><%= status || 500 %></div>
+    <p class="muted"><%= message || 'Something went wrong' %></p>
+    <a href="/" class="btn btn-primary" style="margin-top:1rem">Back home</a>
+  </div>
+</div>
+<%- include('partials/layout-end') %>

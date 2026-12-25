@@ -1,0 +1,11 @@
+<%- include('partials/layout-start', { pageTitle: mode === 'login' ? 'Sign in' : 'Register' }) %>
+<div class="topbar"><div class="topbar-title"><%= mode === 'login' ? 'Sign in' : 'Register' %></div><div class="topbar-actions"></div></div><div class="content">
+<div class="panel narrow"><form method="post" class="form-grid pad">
+<% if (locals.error) { %><div class="alert alert-error"><%= error %></div><% } %>
+<input class="form-control" name="username" placeholder="Username" required autofocus>
+<% if (mode === 'register') { %><input class="form-control" name="email" type="email" placeholder="E-mail" required><input class="form-control" name="key" placeholder="Registration key" required><% } %>
+<input class="form-control" name="password" type="password" placeholder="Password" required>
+<button class="btn btn-primary"><%= mode === 'login' ? 'Sign in' : 'Create account' %></button>
+<a class="muted text-sm" href="<%= mode === 'login' ? '/register' : '/login' %>"><%= mode === 'login' ? 'I have a registration key' : 'I already have an account' %></a>
+</form></div>
+</div><%- include('partials/layout-end') %>

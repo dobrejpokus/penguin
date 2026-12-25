@@ -1,0 +1,81 @@
+<%- include('partials/layout-start', { pageTitle: 'Discord' }) %>
+<div class="topbar">
+  <div class="topbar-title">Discord notifications</div>
+</div>
+<div class="content">
+  <% if (saved) { %><div class="alert" style="background:#14532d;color:#bbf7d0;padding:.75rem 1rem;border-radius:8px;margin-bottom:1rem">Saved.</div><% } %>
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+  <div class="panel" style="padding:1.25rem;margin-bottom:1.25rem">
+    <h3 style="margin:0 0 .5rem;font-size:1rem">Status</h3>
+    <p style="margin:0;opacity:.8">
+      Bot token: <strong><%= tokenSet ? 'set in .env' : 'NOT SET' %></strong>
+      &nbsp;·&nbsp;
+      Connected: <strong><%= cfg.enabled ? (cfg.botTag || 'yes') : 'no' %></strong>
+    </p>
+    <% if (!tokenSet) { %>
+    <p style="margin:.75rem 0 0;opacity:.7;font-size:.9rem">
+      Add <code>DISCORD_BOT_TOKEN</code> to <code>.env</code> and restart Penguin.
+      Optionally set <code>DISCORD_DEFAULT_CHANNEL</code> as a fallback channel ID.
+    </p>
+    <% } %>
+  </div>
+
+  <div class="panel" style="padding:1.25rem;margin-bottom:1.25rem">
+    <h3 style="margin:0 0 .75rem;font-size:1rem">Default channel</h3>
+    <p style="margin:0 0 .75rem;opacity:.7;font-size:.9rem">Used when a process has no specific mapping.</p>
+    <form method="post" action="/pm2/discord" class="filters" style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <input type="hidden" name="action" value="default">
+      <input class="form-control" name="channelId" placeholder="Discord channel ID" value="<%= cfg.defaultChannelId || '' %>" style="min-width:220px">
+      <button class="btn btn-primary" type="submit">Save default</button>
+    </form>
+  </div>
+
+  <div class="panel" style="padding:1.25rem;margin-bottom:1.25rem">
+    <h3 style="margin:0 0 .75rem;font-size:1rem">Per-process channels</h3>
+    <p style="margin:0 0 .75rem;opacity:.7;font-size:.9rem">Map a PM2 process name to a specific Discord channel.</p>
+    <form method="post" action="/pm2/discord" class="filters" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem">
+      <input type="hidden" name="action" value="map">
+      <input class="form-control" name="processName" list="proc-names" placeholder="Process name" required style="min-width:160px">
+      <datalist id="proc-names">
+        <% for (const p of processes) { %><option value="<%= p.name %>"><% } %>
+      </datalist>
+      <input class="form-control" name="channelId" placeholder="Channel ID" required style="min-width:200px">
+      <button class="btn btn-primary" type="submit">Add / update</button>
+    </form>
+
+    <% const entries = Object.entries(cfg.mappings || {}); %>
+    <% if (entries.length) { %>
+    <table class="table">
+      <thead><tr><th>Process</th><th>Channel ID</th><th></th></tr></thead>
+      <tbody>
+        <% for (const [name, ch] of entries) { %>
+        <tr>
+          <td class="fw-500"><%= name %></td>
+          <td><code><%= ch %></code></td>
+          <td>
+            <form method="post" action="/pm2/discord" style="display:inline">
+              <input type="hidden" name="action" value="remove">
+              <input type="hidden" name="processName" value="<%= name %>">
+              <button class="btn btn-ghost" type="submit" style="color:#f87171">Remove</button>
+            </form>
+          </td>
+        </tr>
+        <% } %>
+      </tbody>
+    </table>
+    <% } else { %>
+    <div class="empty">No per-process mappings yet.</div>
+    <% } %>
+  </div>
+
+  <div class="panel" style="padding:1.25rem">
+    <h3 style="margin:0 0 .75rem;font-size:1rem">Test notification</h3>
+    <form method="post" action="/pm2/discord" class="filters" style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <input type="hidden" name="action" value="test">
+      <input class="form-control" name="processName" list="proc-names" placeholder="Process name (uses its channel)" style="min-width:180px">
+      <button class="btn btn-primary" type="submit">Send test</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/layout-end') %>

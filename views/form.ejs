@@ -1,0 +1,18 @@
+<%- include('partials/layout-start', { pageTitle: t.title }) %>
+<div class="topbar"><div class="topbar-title"><%= t.title %></div><div class="topbar-actions"><a class="btn btn-ghost" href="/crm/<%= t.slug %>">Back</a></div></div><div class="content">
+<% const local = (d, n) => d ? new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, n) : ''; %>
+<div class="panel"><form method="post" class="form-grid pad" action="/crm/<%= t.slug %>/<%= item.isNew ? 'new' : item.id %>">
+<% for (const [n, label, type, opts] of t.fields) { const v = item[n] ?? ''; %><div class="form-group"><label><%= label %></label>
+<% if (type === 'textarea') { %><textarea class="form-control" name="<%= n %>" rows="<%= n === 'body' ? 18 : 4 %>"><%= v %></textarea>
+<% } else if (type === 'select') { %><select class="form-control" name="<%= n %>"><% for (const o of opts) { %><option <%= v === o ? 'selected' : '' %>><%= o %></option><% } %></select>
+<% } else if (type === 'lead') { %><select class="form-control" name="<%= n %>" required><option value="">–</option><% for (const l of leads) { %><option value="<%= l.id %>" <%= String(v) === l.id ? 'selected' : '' %>><%= l.company %></option><% } %></select>
+<% } else if (type === 'leads') { %><div class="pick"><% for (const l of leads) { %><label class="check"><input type="checkbox" name="<%= n %>" value="<%= l.id %>" <%= item.leads.map(String).includes(l.id) ? 'checked' : '' %>> <%= l.company %></label><% } %></div>
+<% } else { %><input class="form-control" type="<%= type %>" name="<%= n %>" value="<%= type === 'date' ? local(v, 10) : type === 'datetime-local' ? local(v, 16) : v %>" <%= n === t.main ? 'required' : '' %>><% } %>
+<% if (n === 'ico') { %><button type="button" class="btn btn-ghost btn-sm mt-1" onclick="ares(this.form)">Fill from ARES</button><% } %></div><% } %>
+<div class="form-actions"><button class="btn btn-primary">Save</button></div></form></div>
+<% if (!item.isNew) { %>
+<% if (/^https?:\/\//.test(item.web)) { %><a class="btn btn-ghost mt-1" href="<%= item.web %>" target="_blank" rel="noopener">Open website</a><% } %>
+<% if (calls) { %><div class="panel"><div class="panel-header"><div class="panel-title">Calls</div><a class="btn btn-primary btn-sm" href="/crm/call-logs/new?lead=<%= item.id %>">+ Log call</a></div><table class="table"><% for (const c of calls) { %><tr><td><a href="/crm/call-logs/<%= c.id %>"><%= c.date?.toLocaleString('cs-CZ') %></a></td><td><%= c.result %></td><td><%= c.note %></td></tr><% } %></table></div><% } %>
+<form method="post" class="mt-1" action="/crm/<%= t.slug %>/<%= item.id %>/delete" onsubmit="return confirm('Delete?')"><button class="btn btn-danger">Delete</button></form><% } %>
+<script>async function ares(f) { const r = await fetch('/crm/ares/' + f.ico.value.trim()); if (!r.ok) return alert('Not found in ARES'); const d = await r.json(); f.company.value = d.company || ''; f.address.value = d.address || ''; }</script>
+</div><%- include('partials/layout-end') %>

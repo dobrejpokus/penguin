@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' | ' : '' %>Penguin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="shortcut icon" href="/img/logo-min.png" type="image/x-icon">
+</head>
+<body>
+<div class="app">
+  <% if (user) { %><aside class="sidebar">
+    <div class="sidebar-brand">
+      <a href="/">
+        <span class="logo"><img src="/img/logo-min.png" width="20"></span> Penguin
+      </a>
+    </div>
+
+    <div class="sidebar-user">
+      <img 
+        src="<%= '/img/pfp.png' %>" 
+        alt="Avatar" 
+        class="sidebar-user-avatar"
+      >
+      <div class="sidebar-user-info">
+        <span class="sidebar-user-name"><%= user ? user.username : 'Guest' %></span>
+        <a href="/logout" class="sidebar-user-logout">Logout</a>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Intro</div>
+      <a href="/" class="nav-link <%= page === 'home' ? 'active' : '' %>">
+        <span><i class="ti ti-home"></i></span> Home
+      </a>
+      <% if (user && user.role === 'owner') { %>
+      <div class="nav-label" style="margin-top:0.75rem">PM2</div>
+      <a href="/pm2/processes" class="nav-link <%= page === 'pm2-processes' ? 'active' : '' %>">
+        <span><i class="ti ti-server-cog"></i></span> Processes
+      </a>
+      <a href="/pm2/audit-log" class="nav-link <%= page === 'pm2-audit' ? 'active' : '' %>">
+        <span><i class="ti ti-history"></i></span> Audit log
+      </a>
+      <a href="/pm2/discord" class="nav-link <%= page === 'pm2-discord' ? 'active' : '' %>">
+        <span><i class="ti ti-brand-discord"></i></span> Discord
+      </a>
+      <div class="nav-label" style="margin-top:0.75rem">OAuth</div>
+      <a href="/oauth/create" class="nav-link <%= page === 'oauth-new' ? 'active' : '' %>">
+        <span><i class="ti ti-browser-plus"></i></span> Create an app
+      </a>
+      <a href="/oauth/apps" class="nav-link <%= page === 'oauth-apps' ? 'active' : '' %>">
+        <span><i class="ti ti-device-ipad-horizontal-code"></i></span> Your apps
+      </a>
+      <div class="nav-label" style="margin-top:0.75rem">CRM</div>
+      <a href="/crm/leads" class="nav-link <%= page === 'crm-leads' ? 'active' : '' %>">
+        <span><i class="ti ti-list"></i></span> Leads
+      </a>
+      <a href="/crm/call-logs" class="nav-link <%= page === 'crm-calls' ? 'active' : '' %>">
+        <span><i class="ti ti-phone-call"></i></span> Call logs
+      </a>
+      <a href="/crm/campaigns" class="nav-link <%= page === 'crm-campaigns' ? 'active' : '' %>">
+        <span><i class="ti ti-rocket"></i></span> Campaigns
+      </a>
+      <a href="/crm/scripts" class="nav-link <%= page === 'crm-scripts' ? 'active' : '' %>">
+        <span><i class="ti ti-box-shapes"></i></span> Scripts
+      </a>
+      <div class="nav-label" style="margin-top:0.75rem">Access</div>
+      <a href="/access/users" class="nav-link <%= page === 'access-users' ? 'active' : '' %>">
+        <span><i class="ti ti-users"></i></span> Users
+      </a>
+      <a href="/access/keys" class="nav-link <%= page === 'access-keys' ? 'active' : '' %>">
+        <span><i class="ti ti-key"></i></span> Keys
+      </a>
+      <a href="/access/bans" class="nav-link <%= page === 'access-bans' ? 'active' : '' %>">
+        <span><i class="ti ti-forbid-2"></i></span> Bans
+      </a>
+      <% } %>
+    </nav>
+  </aside><% } %>
+  <div class="main">

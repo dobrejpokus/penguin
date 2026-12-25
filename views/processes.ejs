@@ -1,0 +1,9 @@
+<%- include('partials/layout-start', { pageTitle: 'Processes' }) %>
+<div class="topbar"><div class="topbar-title"><%= 'Processes' %></div><div class="topbar-actions"><form method="post" action="/pm2/save"><button class="btn btn-ghost">pm2 save</button></form></div></div><div class="content">
+<% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+<form method="post" class="filters"><input class="form-control" name="name" placeholder="Name"><input class="form-control search-input" name="script" placeholder="Script path, e.g. /srv/api/index.js" required><input class="form-control" name="cwd" placeholder="Working dir (optional)"><button class="btn btn-primary">+ Start new</button></form>
+<div class="panel scroll"><table class="table"><thead><tr><th>ID</th><th>Name</th><th>Status</th><th>CPU</th><th>Memory</th><th>Restarts</th></tr></thead><tbody id="rows">
+<% for (const p of processes) { %><tr data-id="<%= p.id %>"><td><%= p.id %></td><td><a class="fw-500" href="/pm2/processes/<%= p.id %>"><%= p.name %></a></td><td><span class="chip <%= p.status === 'online' ? 'chip-done' : 'chip-urgent' %>"><%= p.status %></span></td><td><%= p.cpu %>%</td><td><%= (p.memory / 1048576).toFixed(1) %> MB</td><td><%= p.restarts %></td></tr><% } %>
+</tbody></table><% if (!processes.length) { %><div class="empty">No processes.</div><% } %></div>
+<script>setInterval(async () => { const r = await fetch('/pm2/processes.json'); if (!r.ok) return; for (const p of await r.json()) { const t = document.querySelector(`tr[data-id="${p.id}"]`); if (!t) continue; const c = t.children, s = c[2].firstElementChild; s.textContent = p.status; s.className = 'chip ' + (p.status === 'online' ? 'chip-done' : 'chip-urgent'); c[3].textContent = p.cpu + '%'; c[4].textContent = (p.memory / 1048576).toFixed(1) + ' MB'; c[5].textContent = p.restarts; } }, 3000);</script>
+</div><%- include('partials/layout-end') %>

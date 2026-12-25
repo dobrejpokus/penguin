@@ -1,0 +1,8 @@
+<%- include('partials/layout-start', { pageTitle: 'Authorize' }) %>
+<div class="topbar"><div class="topbar-title"><%= 'Authorize' %></div><div class="topbar-actions"></div></div><div class="content">
+<div class="panel narrow"><form method="post" class="form-grid pad" action="/oauth/authorize">
+<img class="sidebar-user-avatar" src="<%= app.avatar || '/img/pfp.png' %>"><div><b><%= app.name %></b> wants to access your account <b><%= user.username %></b></div>
+<ul class="muted"><% for (const s of scopes) { %><li><%= SCOPES[s] %></li><% } %></ul><div class="text-xs dim">Redirects to <%= redirectUri %></div>
+<% for (const k of ['client_id','redirect_uri','response_type','scope','state','code_challenge','code_challenge_method']) { if (query[k]) { %><input type="hidden" name="<%= k %>" value="<%= query[k] %>"><% } } %>
+<div class="form-actions"><button class="btn btn-primary" name="decision" value="allow">Authorize</button><button class="btn btn-ghost" name="decision" value="deny">Cancel</button></div></form></div>
+</div><%- include('partials/layout-end') %>

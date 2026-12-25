@@ -1,0 +1,6 @@
+<%- include('partials/layout-start', { pageTitle: 'Keys' }) %>
+<div class="topbar"><div class="topbar-title"><%= 'Keys' %></div><div class="topbar-actions"></div></div><div class="content">
+<form method="post" class="filters"><input class="form-control" name="note" placeholder="For whom"><select class="form-control" name="role"><option>user</option><option>owner</option></select><input class="form-control" type="number" min="1" name="maxUses" value="1" title="Max uses"><input class="form-control" type="number" min="0" name="days" value="7" title="Valid days (0 = forever)"><button class="btn btn-primary">+ Generate</button></form>
+<div class="panel scroll"><table class="table"><tr><th>Key</th><th>Note</th><th>Role</th><th>Uses</th><th>Expires</th><th></th></tr>
+<% for (const k of keys) { %><tr><td><code><%= k.code %></code> <button class="btn btn-ghost btn-sm" data-c="<%= k.code %>" onclick="navigator.clipboard.writeText(this.dataset.c)">Copy</button></td><td><%= k.note %></td><td><%= k.role %></td><td><%= k.uses %>/<%= k.maxUses %></td><td><%= k.expiresAt?.toLocaleDateString('cs-CZ') || 'never' %></td><td><form method="post" action="/access/keys/<%= k.id %>/delete"><button class="btn btn-danger btn-sm">Delete</button></form></td></tr><% } %></table></div>
+</div><%- include('partials/layout-end') %>

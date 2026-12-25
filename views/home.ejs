@@ -1,0 +1,35 @@
+<%- include('partials/layout-start', { pageTitle: 'Home' }) %>
+<div class="topbar"><div class="topbar-title">Home</div><div class="topbar-actions">
+<% if (d) { %><a class="btn btn-ghost" href="/crm/call-logs/new"><i class="ti ti-phone-plus"></i> Log call</a><a class="btn btn-primary" href="/crm/leads/new"><i class="ti ti-plus"></i> New lead</a><% } %>
+</div></div>
+<div class="content">
+<h2 class="mb-2">Welcome, <%= user.username %></h2>
+<% if (!d) { %>
+<div class="panel pad"><div class="fw-500">Your Penguin account</div><p class="muted">Use it to sign in to connected services.</p><div class="text-sm"><%= user.email %></div></div>
+<% } else { const list = d.processes || [], online = list.filter(p => p.status === 'online').length, down = list.length - online, leads = d.pipeline.reduce((a, [, n]) => a + n, 0); %>
+<% if (!d.processes) { %><div class="alert alert-error">PM2 is not reachable.</div><% } else if (down) { %><div class="alert alert-error"><%= down %> process<%= down > 1 ? 'es are' : ' is' %> not running.</div><% } %>
+<div class="metrics">
+<div class="metric"><div class="metric-label">Processes online</div><div class="metric-value <%= down ? 'danger' : 'ok' %>"><%= online %>/<%= list.length %></div></div>
+<div class="metric"><div class="metric-label">Server load (<%= d.server.cores %> cores)</div><div class="metric-value"><%= d.server.load %></div></div>
+<div class="metric"><div class="metric-label">RAM of <%= d.server.total.toFixed(1) %> GB</div><div class="metric-value"><%= d.server.used.toFixed(1) %> GB</div><div class="progress"><div class="progress-bar" style="width:<%= Math.round(d.server.used / d.server.total * 100) %>%"></div></div></div>
+<div class="metric"><div class="metric-label">Server uptime</div><div class="metric-value"><%= d.server.days %>d <%= d.server.hours %>h</div></div>
+</div>
+<div class="grid-2">
+<div class="panel scroll"><div class="panel-header"><div class="panel-title">Processes</div><a class="text-xs muted" href="/pm2/processes">All processes</a></div>
+<% if (list.length) { %><table class="table"><% for (const p of list.slice(0, 7)) { %><tr><td><a class="fw-500" href="/pm2/processes/<%= p.id %>"><%= p.name %></a></td><td><span class="chip <%= p.status === 'online' ? 'chip-done' : 'chip-urgent' %>"><%= p.status %></span></td><td><%= p.cpu %>%</td><td><%= (p.memory / 1048576).toFixed(0) %> MB</td></tr><% } %></table><% } else { %><div class="empty">No processes yet. <a class="verified" href="/pm2/processes">Start one</a></div><% } %></div>
+<div class="panel"><div class="panel-header"><div class="panel-title">Recent activity</div><a class="text-xs muted" href="/pm2/audit-log">Audit log</a></div>
+<% if (d.audit.length) { %><table class="table"><% for (const a of d.audit) { %><tr><td><div class="truncate"><%= a.action.slice(0, 30) %> <b><%= a.target %></b></div><div class="task-meta"><%= a.user %>, <%= a.createdAt.toLocaleString('cs-CZ') %></div></td></tr><% } %></table><% } else { %><div class="empty">Process actions will show up here.</div><% } %></div>
+</div>
+<div class="grid-2">
+<div class="panel scroll"><div class="panel-header"><div class="panel-title">Recent calls</div><a class="text-xs muted" href="/crm/call-logs">All calls</a></div>
+<% if (d.calls.length) { %><table class="table"><% for (const c of d.calls) { %><tr><td><a class="fw-500" href="/crm/call-logs/<%= c.id %>"><%= c.lead?.company || '–' %></a></td><td><%= c.result %></td><td class="dim"><%= c.date?.toLocaleDateString('cs-CZ') %></td></tr><% } %></table><% } else { %><div class="empty">No calls yet. <a class="verified" href="/crm/call-logs/new">Log the first one</a></div><% } %></div>
+<div class="panel"><div class="panel-header"><div class="panel-title">Lead pipeline</div><a class="text-xs muted" href="/crm/leads"><%= leads %> leads</a></div><div class="pad">
+<% for (const [s, n] of d.pipeline) { %><div class="mb-1"><div class="flex justify-between text-sm"><span><%= s %></span><span class="muted"><%= n %></span></div><div class="progress"><div class="progress-bar" style="width:<%= leads ? n / leads * 100 : 0 %>%"></div></div></div><% } %></div></div>
+</div>
+<div class="grid-2">
+<div class="panel"><div class="panel-header"><div class="panel-title">Active campaigns</div><a class="text-xs muted" href="/crm/campaigns">All campaigns</a></div>
+<% if (d.campaigns.length) { %><table class="table"><% for (const c of d.campaigns) { %><tr><td><a class="fw-500" href="/crm/campaigns/<%= c.id %>"><%= c.name %></a></td><td><%= c.leads.length %> leads</td><td class="dim"><%= c.end?.toLocaleDateString('cs-CZ') || 'no end date' %></td></tr><% } %></table><% } else { %><div class="empty">No active campaign. <a class="verified" href="/crm/campaigns/new">Create one</a></div><% } %></div>
+<div class="panel"><div class="panel-header"><div class="panel-title">Access</div></div><table class="table"><tr><td><a href="/access/users">Users</a></td><td><%= d.users %></td></tr><tr><td><a href="/oauth/apps">OAuth apps</a></td><td><%= d.apps %></td></tr><tr><td><a href="/access/keys">Registration keys</a></td><td><a class="verified" href="/access/keys">Generate</a></td></tr></table></div>
+</div>
+<% } %>
+</div><%- include('partials/layout-end') %>
